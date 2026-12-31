@@ -100,7 +100,10 @@ def asgi_cors_decorator(
                             )
                         if max_age:
                             new_headers.append(
-                                [b"access-control-max-age", str(max_age)]
+                                [
+                                    b"access-control-max-age",
+                                    str(max_age).encode("utf-8"),
+                                ]
                             )
                         event = {
                             "type": "http.response.start",
