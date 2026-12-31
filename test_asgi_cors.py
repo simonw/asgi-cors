@@ -215,6 +215,29 @@ async def test_max_age(max_age, expected_max_age):
 
 
 @pytest.mark.asyncio
+async def test_max_age_header_is_bytes():
+    app = asgi_cors(hello_world_app, hosts=[EXAMPLE_HOST], max_age=3200)
+    scope = {"type": "http", "headers": [[b"origin", EXAMPLE_HOST.encode()]]}
+
+    async def receive():
+        pass
+
+    headers = []
+
+    async def send(event):
+        nonlocal headers
+        if event["type"] == "http.response.start":
+            headers = event["headers"]
+
+    await app(scope, receive, send)
+    assert headers == [
+        [b"content-type", b"application/json"],
+        [b"access-control-allow-origin", EXAMPLE_HOST.encode()],
+        [b"access-control-max-age", b"3200"],
+    ]
+
+
+@pytest.mark.asyncio
 async def test_does_not_duplicate_headers():
     app = asgi_cors(hello_world_app_cors_enabled, allow_all=True)
     # This time we call it without HTTPX, because HTTPX combines multiple
